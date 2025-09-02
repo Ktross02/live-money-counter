@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Money Counter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+      background: #f5f5f5;
+      color: #333;
+    }
+    input {
+      padding: 10px;
+      font-size: 18px;
+      width: 150px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 5px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #ddd;
+    }
+    #startBtn { background: #4CAF50; color: white; }
+    #stopBtn { background: #f44336; color: white; }
+    #resetBtn { background: #2196F3; color: white; }
+    #earnings {
+      font-size: 50px;
+      margin-top: 30px;
+      font-weight: bold;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      display: inline-block;
+      box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <h1>Live Money Counter</h1>
+  <p>Enter your hourly wage:</p>
+  <input type="number" id="hourlyWage" placeholder="Hourly Wage" step="0.01" />
+  <br>
+  <button id="startBtn" onclick="startCounting()">Start</button>
+  <button id="stopBtn" onclick="stopCounting()">Stop</button>
+  <button id="resetBtn" onclick="resetCounter()">Reset</button>
+
+  <div id="earnings">$0.0000</div>
+
+  <script>
+    let total = 0;
+    let perSecond = 0;
+    let lastTime = Date.now();
+    let running = false;
+
+    function startCounting() {
+      let wage = parseFloat(document.getElementById("hourlyWage").value);
+      if (isNaN(wage) || wage <= 0) {
+        alert("Please enter a valid hourly wage");
+        return;
+      }
+
+      perSecond = wage / 3600; // earnings per second
+      lastTime = Date.now();
+
+      if (!running) {
+        running = true;
+        requestAnimationFrame(updateCounter);
+      }
+    }
+
+    function stopCounting() {
+      running = false;
+    }
+
+    function resetCounter() {
+      running = false;
+      total = 0;
+      document.getElementById("earnings").innerText = "$0.0000";
+    }
+
+    function updateCounter() {
+      if (!running) return;
+
+      let now = Date.now();
+      let delta = (now - lastTime) / 1000; // seconds passed
+      lastTime = now;
+      total += perSecond * delta;
+      document.getElementById("earnings").innerText = "$" + total.toFixed(4);
+
+      requestAnimationFrame(updateCounter);
+    }
+  </script>
+</body>
+</html>
